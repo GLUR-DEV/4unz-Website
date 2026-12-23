@@ -1,0 +1,18 @@
+{
+  "type": "static",
+  "folders": ["public", "."],
+  "pages": [
+    { "path": "/", "about": "The whole website, one page: contact bar and header, hero with a product picture and a setup video, trust strip, three product ranges, about, contact details and footer" }
+  ],
+  "replace": {
+    "https://drive.google.com/thumbnail?id=10iYWdT2iWd6ZRKhh7URZbQhtWIy5aVNT&sz=w1000": "https://glur4unzresources.blob.core.windows.net/images/NewFooter.webp",
+    "https://drive.google.com/thumbnail?id=1JuFpYeEQp53c1VeeIJStKMFlNLy5hkQ_&sz=w1000": "https://glur4unzresources.blob.core.windows.net/images/chainsawsharpener.webp",
+    "https://4unzresources.blob.core.windows.net": "https://glur4unzresources.blob.core.windows.net",
+    "https://glurstorage.blob.core.windows.net": "https://glurstudiosstorage.blob.core.windows.net"
+  },
+  "allowHosts": [
+    "glur4unzresources.blob.core.windows.net",
+    "glurstudiosstorage.blob.core.windows.net"
+  ],
+  "placeholder": "\\[[A-Z][^\\]]{3,}\\]"
+}

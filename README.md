@@ -24,7 +24,7 @@ Built and maintained by [GLUR Solutions](https://glursolutions.com).
 flowchart LR
   V[Visitor] --> W[Cloudflare Worker<br/>4unz.com]
   W -->|static assets + headers| P[public/]
-  V -.->|images and setup video| B[(Azure Blob Storage<br/>4unzresources)]
+  V -.->|images and setup video| B[(Azure Blob Storage<br/>glur4unzresources)]
   V -.->|footer logo| G[(Azure Blob Storage<br/>GLUR Solutions)]
   R[GitHub repository<br/>main branch] -->|push triggers deploy| W
 ```
@@ -32,7 +32,7 @@ flowchart LR
 | What | Served from | Notes |
 | --- | --- | --- |
 | HTML, CSS, JavaScript, fonts, icons, `robots.txt`, `sitemap.xml`, `og-image.jpg` | Cloudflare Worker static assets (`public/`) | Headers come from `public/_headers` |
-| Product images, logos and the setup video | Azure Blob Storage container `4unzresources` | Loaded directly by the visitor's browser. All images are WebP |
+| Product images, logos and the setup video | Azure Blob Storage container `glur4unzresources` | Loaded directly by the visitor's browser. All images are WebP |
 | Footer GLUR Solutions logo | Azure Blob Storage container for GLUR Solutions | Same host as the other GLUR Solutions sites |
 
 The Worker has no script of its own. `wrangler.jsonc` only points it at the `public/` folder, so Cloudflare serves the files and applies `_headers`. The repository is connected to the Worker, and every push to `main` deploys automatically. 4unz.com is attached to the Worker as its custom domain.
@@ -211,7 +211,7 @@ After a deploy:
 ## Updating the site
 
 - **Text and layout.** Edit `public/index.html`. Product ranges are three `<article class="range">` blocks. Each has an image, a heading, a feature list, optional `chips` and an **Enquire** link.
-- **Images and video.** Upload WebP files to the `4unzresources` container and point the `<img>` at the new address, keeping the `width`, `height` and `alt` attributes correct. If the hero image changes, update its preload and the video `poster` too.
+- **Images and video.** Upload WebP files to the `glur4unzresources` container and point the `<img>` at the new address, keeping the `width`, `height` and `alt` attributes correct. If the hero image changes, update its preload and the video `poster` too.
 - **Contact details.** Change them in the contact bar, the Contact section and the JSON-LD block together.
 - **Sitemap.** Update `<lastmod>` in `sitemap.xml` when the page changes in a way that matters to search.
 - **New outside host.** Add it to the Content Security Policy in `_headers` first.
@@ -220,7 +220,7 @@ After a deploy:
 
 ## Versions
 
-Each release is a commit whose message starts with the version (for example `v1.10.2: ...`), and releases are also marked with Git tags. The project started with four-part numbers (such as `v1.0.10.1`) and later moved to three-part numbers, so a few older commits and tags use the earlier style.
+Each release is a commit whose message starts with the version (for example `v1.10.3: ...`), and has a matching Git tag and GitHub release. Versions use three-part numbers.
 
 ## Licence
 

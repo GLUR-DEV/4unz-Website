@@ -1,5 +1,5 @@
 /* ==========================================================
-   theme-final.css  ·  Stage 3 (v1.0.0.0)
+   theme-final.css  ·  Stage 3 (v1.0.0)
    The final look: navy hero and about bands, yellow trust
    strip, Barlow type, icons and spec chips. Structure comes
    from layout.css, so only look and feel is defined here.
@@ -60,7 +60,7 @@
   --radius: 10px;
   --ease-out: cubic-bezier(0.4, 0, 0.2, 1);  /* same easing as the hero video swap */
 
-  /* Section background patterns (v1.0.7.0). Pure CSS, no images, no motion.
+  /* Section background patterns (v1.7.0). Pure CSS, no images, no motion.
      Each one is a stack of layers that can sit in a background shorthand.
      Tweak the alpha values (the 0.055, 0.16 and 0.08 below) to make them stronger or subtler. */
   --grid-dark:
