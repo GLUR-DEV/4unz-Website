@@ -19,6 +19,7 @@ const FIELDS = {
   product: { max: 120 },
   message: { max: 4000, required: 'Please enter a message.', multiline: true }
 };
+// One plain address only: no spaces, commas, quotes or angle brackets.
 const EMAIL_PATTERN = /^[^\s@<>(),;:"\\[\]]+@[^\s@<>(),;:"\\[\]]+\.[^\s@<>(),;:"\\[\]]+$/;
 
 // _headers only applies to static files, so the API sets its own.
@@ -46,6 +47,8 @@ function clean(value, multiline) {
     : text.replace(/[\u0000-\u001F\u007F\u2028\u2029]+/g, ' ')).trim();
 }
 
+// Returns the cleaned values and a message for each field with a mistake.
+// Exported for test/worker.test.mjs.
 export function validate(input) {
   const values = {};
   const errors = {};
@@ -64,6 +67,8 @@ export function validate(input) {
   return { values, errors };
 }
 
+// Asks Cloudflare whether the form's spam check token is genuine.
+// Throws if the request fails or takes over 8 seconds.
 async function passesTurnstile(token, secret, ip) {
   if (typeof token !== 'string' || !token || token.length > 2048) return false;
   const response = await fetch(VERIFY_URL, {
@@ -78,6 +83,8 @@ async function passesTurnstile(token, secret, ip) {
   return result.success === true;
 }
 
+// The order matters: the spam check and email only happen once the request and fields pass.
+// ENQUIRY_LIMIT and EMAIL are bindings set up in wrangler.jsonc.
 async function handleEnquiry(request, env) {
   if (request.method !== 'POST') return reply(405, { ok: false, error: 'method' }, { Allow: 'POST' });
 
@@ -91,6 +98,7 @@ async function handleEnquiry(request, env) {
   const { success: underLimit } = await env.ENQUIRY_LIMIT.limit({ key: ip || 'unknown' });
   if (!underLimit) return reply(429, { ok: false, error: 'busy' }, { 'Retry-After': '60' });
 
+  // Content-Length counts bytes, so this early check is loose. The text is checked again once read.
   if (Number(request.headers.get('Content-Length')) > MAX_BODY * 4) return reply(413, { ok: false, error: 'size' });
   const raw = await request.text();
   if (raw.length > MAX_BODY) return reply(413, { ok: false, error: 'size' });
@@ -132,6 +140,7 @@ async function handleEnquiry(request, env) {
       ].join('\n')
     });
   } catch (error) {
+    // Only the error code or name is logged, never the enquiry itself.
     console.error('Enquiry not sent:', error.code || error.name);
     return reply(502, { ok: false, error: 'server' });
   }

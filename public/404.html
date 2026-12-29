@@ -1,4 +1,10 @@
 <!DOCTYPE html>
+<!--
+    The "Page not found" page. wrangler.jsonc (not_found_handling) serves it for unknown addresses.
+    Styled by css/layout.css and css/theme-final.css. js/main.js runs the sticky bar, the hero
+    entrance and the button tap effect here.
+-->
+
 <html lang="en-NZ">
 <head>
   <meta charset="UTF-8">
@@ -6,11 +12,13 @@
   <title>Page not found | 4u Ltd</title>
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#10264A">
+  <!-- Addresses start with / so they still work when the missing address is several folders deep. -->
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="preload" as="font" type="font/woff2" href="/fonts/Barlow-Regular.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="/fonts/BarlowCondensed-Bold.woff2" crossorigin>
+  <!-- Keep the ?v= numbers the same as in index.html, so browsers fetch fresh copies after a release. -->
   <link rel="stylesheet" href="/css/layout.css?v=1.11.0">
   <link rel="stylesheet" href="/css/theme-final.css?v=1.11.0">
   <script src="/js/main.js?v=1.11.0" defer></script>

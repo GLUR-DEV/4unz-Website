@@ -4,6 +4,7 @@
    No colours, fonts or decoration. Those live in the theme file.
    ========================================================== */
 
+/* Shared layout sizes. The Responsive section at the end makes some of them smaller. */
 :root {
   --container: 1200px;
   --gutter: 40px;
@@ -40,6 +41,7 @@ address { font-style: normal; }
 /* Inline SVG icon sprite: takes no space (moved here from an inline style so the CSP needs no 'unsafe-inline') */
 .icon-sprite { position: absolute; }
 
+/* Hidden on screen but still read by screen readers, such as the About heading in index.html. */
 .visually-hidden {
   position: absolute;
   width: 1px; height: 1px;
@@ -48,6 +50,7 @@ address { font-style: normal; }
   white-space: nowrap;
 }
 
+/* Parked above the screen until it gets keyboard focus. */
 .skip-link {
   position: absolute;
   left: 16px; top: -100px;
@@ -185,6 +188,7 @@ address { font-style: normal; }
   gap: var(--gap);
   align-items: center;
 }
+/* Puts the image on the right, while it still comes first in the HTML. */
 .range--reverse .media { order: 2; }
 .range__text { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
 .feature-list { display: flex; flex-direction: column; gap: 12px; }
@@ -226,9 +230,11 @@ address { font-style: normal; }
   gap: 20px;
   align-items: start;
 }
+/* The message field and everything that is not a field span both columns. */
 .enquiry__form > *:not(.field),
 .field--wide { grid-column: 1 / -1; }
 .enquiry__form > .btn { justify-self: start; }
+/* display: grid above would override the hidden attribute. enquiry.js hides the form once sent. */
 .enquiry__form[hidden] { display: none; }
 .field { display: flex; flex-direction: column; gap: 6px; }
 .field input,
@@ -237,7 +243,9 @@ address { font-style: normal; }
 .field__error { display: flex; align-items: flex-start; gap: 6px; }
 .field__error[hidden] { display: none; }
 .field__error svg { flex: none; width: 20px; height: 20px; margin-top: 0.15em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+/* Keeps the spam trap field off screen. src/worker.mjs treats a filled one as a bot. */
 .enquiry__trap { position: absolute; left: -9999px; }
+/* The spam check box takes no space until enquiry.js loads Turnstile into it. */
 .enquiry__check:empty { display: none; }
 .enquiry__done { display: flex; flex-direction: column; gap: 14px; }
 .enquiry__done[hidden] { display: none; }
@@ -250,6 +258,7 @@ address { font-style: normal; }
 .prose p, .prose ul { margin-top: 14px; }
 .prose li { margin-top: 8px; padding-left: 24px; position: relative; }
 .prose li::before { content: ""; position: absolute; left: 0; top: 0.6em; width: 10px; height: 10px; }
+/* The contact detail cards on the home page. */
 .card { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 24px; min-width: 0; }
 .card a, .card address { overflow-wrap: anywhere; }
 .icon-slot + h3 { margin-top: 2px; }
@@ -269,6 +278,7 @@ address { font-style: normal; }
 .site-footer__legal { width: 100%; font-size: 0.875rem; display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; }
 /* Size the GS logo by height only; width follows the image's own proportions so it is never stretched */
 .site-footer__legal .logo img { height: 36px; width: auto; } /* desktop: 1.4x of 26px; mobile sets its own height below */
+/* The "Proudly NZ Owned" image. theme-final.css places it in the footer and removes the padding. */
 .badge { display: inline-block; padding: 10px 16px; width: 150px; height: auto; }
 
 /* ==========================================================

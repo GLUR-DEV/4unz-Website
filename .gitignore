@@ -1,3 +1,7 @@
+# Files and folders that Git does not track.
+
 output/
+# Local secrets for npx wrangler dev, copied from .dev.vars.example.
 .dev.vars
+# Wrangler's local working folder.
 .wrangler/

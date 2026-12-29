@@ -1,4 +1,10 @@
 <!DOCTYPE html>
+<!--
+    The home page of 4unz.com. Styled by css/layout.css and css/theme-final.css.
+    js/main.js runs the sticky bar, video swap and motion. js/enquiry.js runs the enquiry form,
+    which posts to src/worker.mjs. privacy.html and 404.html carry copies of the header and footer.
+-->
+
 <html lang="en-NZ">
 <head>
   <meta charset="UTF-8">
@@ -158,6 +164,7 @@
           </div>
         </div>
         <figure class="media media--hero">
+          <!-- main.js swaps the image and video here, and tilts the image towards the mouse. -->
           <div class="hero-stage" id="heroStage">
             <img id="heroImage" src="https://glur4unzresources.blob.core.windows.net/images/chainsawsharpener.webp" alt="Orange chainsaw sharpener with the banner Sharpen Like a Pro" width="484" height="548" fetchpriority="high">
             <video id="heroVideo" controls preload="none" playsinline hidden width="640" height="360"
@@ -197,6 +204,7 @@
         <p>High-performance tools and outdoor equipment, sourced globally and supplied at the best value for money.</p>
       </div>
 
+      <!-- main.js slides each product row in the first time it scrolls into view. -->
       <div class="range-band">
         <article class="container range" aria-labelledby="range-ag">
           <div class="media media--range">
@@ -286,11 +294,16 @@
         <h2 id="contact-title">Contact</h2>
         <p class="contact__lede">For all wholesale, retail &amp; product enquiries.</p>
         <div class="contact__layout">
+          <!--
+              js/enquiry.js sends the form and src/worker.mjs checks it again.
+              The maxlength values must match FIELDS in worker.mjs.
+          -->
           <div class="enquiry">
             <!-- data-sitekey is the public Turnstile key. On localhost, enquiry.js uses Cloudflare's test key instead. -->
             <form class="enquiry__form" id="enquiryForm" action="/api/enquiry" method="post" aria-labelledby="enquiry-title"
                   data-sitekey="0x4AAAAAAHHT7L_mTP1dZ2Wz">
               <h3 id="enquiry-title">Send an enquiry</h3>
+              <!-- enquiry.js finds each field's error line by its id: enquiry-(field name)-error. -->
               <div class="field">
                 <label for="enquiry-name">Name</label>
                 <input id="enquiry-name" name="name" type="text" autocomplete="name" maxlength="100" required>
@@ -321,12 +334,14 @@
                 <label for="enquiry-website">Leave this empty</label>
                 <input id="enquiry-website" name="website" type="text" tabindex="-1" autocomplete="off">
               </div>
+              <!-- enquiry.js loads the Turnstile spam check into this box. -->
               <div class="enquiry__check" id="enquiryCheck"></div>
               <p class="enquiry__failed" id="enquiryFailed" role="alert" hidden>Sorry, your enquiry could not be sent. Please try again, or call us on <a href="tel:+6475526778">(07) 552 6778</a>.</p>
               <noscript><p class="enquiry__failed">This form needs JavaScript. Please email or phone us instead.</p></noscript>
               <button class="btn btn--solid" type="submit">Send enquiry</button>
               <p class="enquiry__privacy">We only use your details to answer your enquiry. See our <a href="/privacy">privacy policy</a>.</p>
             </form>
+            <!-- enquiry.js shows this in place of the form once the enquiry is sent. -->
             <div class="enquiry__done" id="enquiryDone" tabindex="-1" hidden>
               <h3>Thank you</h3>
               <p>Your enquiry has been sent and we will be in touch. If it is urgent, call us on <a href="tel:+6475526778">(07) 552 6778</a>.</p>

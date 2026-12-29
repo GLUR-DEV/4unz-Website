@@ -86,6 +86,7 @@ body {
 
 a { color: var(--color-link); }
 :focus-visible { outline: 3px solid var(--color-link); outline-offset: 3px; }
+/* Yellow focus rings on the navy areas, where the blue one would be hard to see. */
 .site-top :focus-visible,
 .hero :focus-visible,
 .about :focus-visible,
@@ -316,6 +317,7 @@ p strong, .feature-list strong { color: var(--color-text); font-weight: 600; }
   transform: perspective(450px) rotateY(calc(var(--tx, 0) * 26deg)) rotateX(calc(var(--ty, 0) * -26deg)) scale(1.07);
   transition: transform 120ms ease-out, filter 350ms cubic-bezier(0.2, 0.7, 0.2, 1);
 }
+/* The glow only follows the mouse while the image is showing, not the video. */
 @supports selector(:has(a)) {
   .hero-stage.is-tilting:has(> img:not([hidden]))::before {
     scale: 1.08;
@@ -475,6 +477,7 @@ p strong, .feature-list strong { color: var(--color-text); font-weight: 600; }
   100% { opacity: 1; transform: scale(1);    background-color: var(--color-chip); }
 }
 
+/* The "Enquire about" link under each product range in index.html. */
 .more {
   position: relative;
   display: inline-block;
@@ -587,6 +590,7 @@ p strong, .feature-list strong { color: var(--color-text); font-weight: 600; }
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
 }
+/* Only hides the form until it is revealed. revealCard in main.js plays the fade up. */
 .contact__layout > .enquiry.slide-pre { opacity: 0; }
 .enquiry h3 { font-size: clamp(1.75rem, 3vw, 2.25rem); }
 .field label { font-weight: 600; font-size: 1.0625rem; color: var(--color-text); }
@@ -600,12 +604,15 @@ p strong, .feature-list strong { color: var(--color-text); font-weight: 600; }
 }
 .field input:focus-visible,
 .field textarea:focus-visible { outline-offset: 0; border-color: var(--color-link); }
+/* setError in enquiry.js sets aria-invalid on a field with a mistake. */
 .field [aria-invalid="true"] { border-color: var(--color-error); box-shadow: inset 0 0 0 1px var(--color-error); }
 .field__error { font-size: 1rem; font-weight: 500; color: var(--color-error); }
 .enquiry__failed { padding: 14px 16px; border: 1px solid var(--color-error); border-radius: 4px; color: var(--color-error); }
 .enquiry__failed a { color: inherit; font-weight: 600; }
+/* The Send button while setSending in enquiry.js has it switched off. */
 .enquiry .btn[aria-disabled="true"] { opacity: 0.7; cursor: progress; }
 .enquiry__privacy { font-size: 1rem; }
+/* enquiry.js moves focus to the thank-you so it is read out. It needs no focus ring. */
 .enquiry__done:focus { outline: none; }
 
 .card {
@@ -799,6 +806,7 @@ p strong, .feature-list strong { color: var(--color-text); font-weight: 600; }
   .site-footer__legal { grid-column: 1 / -1; grid-row: 3; padding-top: 20px; border-top: 1px solid var(--color-footer-line); justify-content: center; text-align: center; }
 }
 
+/* main.js checks the same setting and skips its own animations. */
 @media (prefers-reduced-motion: reduce) {
   .site-top::after,
   .site-top.is-stuck::after,
@@ -817,6 +825,7 @@ p strong, .feature-list strong { color: var(--color-text); font-weight: 600; }
   .hero .btn--outline:hover { transform: none; box-shadow: none; }
   .hero .btn--outline:hover .btn__icon { transform: none; }
   .hero-stage.is-tilting > img { transform: none; }
+  /* !important so that the more specific .is-tilting rule cannot move the glow. */
   .hero-stage::before { scale: none !important; translate: none !important; }
   /* Trust strip: the stripes stay still */
   .trust { animation: none; }

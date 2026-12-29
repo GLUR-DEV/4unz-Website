@@ -8,6 +8,7 @@
 //    The hero product image tilts in 3D towards the mouse (or towards a tap on a touch screen).
 //    Trust strip: its CSS stripe animation is paused while the strip is off screen.
 (function () {
+  // Hero video swap. It stops here on pages without the hero video, such as privacy.html.
   var button = document.getElementById('videoToggle');
   var stage = document.getElementById('heroStage');
   var image = document.getElementById('heroImage');
@@ -52,6 +53,7 @@
     var outgoing = showVideo ? image : video;
 
     // The stage has a fixed shape (set in CSS), so both items just cross-fade in place.
+    // .is-leaving (layout.css) lifts the outgoing item out of the flow. inert blocks clicks and focus.
     outgoing.classList.add('is-leaving');
     outgoing.inert = true;
     incoming.hidden = false;
@@ -71,6 +73,7 @@
       animations.forEach(function (a) { a.cancel(); });
       busy = false;
     }
+    // finish also runs if an animation is cancelled, so the button never stays locked.
     Promise.all(animations.map(function (a) { return a.finished; })).then(finish, finish);
   }
 
@@ -88,6 +91,7 @@
     }
 
     busy = true;
+    // If animating throws, still make the swap and unlock the button.
     try {
       swapAnimated(showVideo);
     } catch (err) {
@@ -152,6 +156,7 @@
 
   var fullHeight = 0;                        // contact bar + header
   var contactHeight = 0;                     // contact bar only
+  // The CSS reads these two heights for the body padding, header strip and anchor offset.
   function measure() {
     bar.classList.add('is-measuring');       // shows the contact bar for a moment, before anything is painted
     fullHeight = bar.offsetHeight;
@@ -190,6 +195,7 @@
 (function () {
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   // Leave everything visible and static for reduced-motion visitors and older browsers.
+  // This also skips the trust strip, tap and tilt code at the end of this block.
   if (reduceMotion.matches || !('IntersectionObserver' in window) || !Element.prototype.animate) return;
 
   var EASING = 'cubic-bezier(0.4, 0, 0.2, 1)';
@@ -240,6 +246,7 @@
     var items = toArray(document.querySelectorAll('.contact__layout > .enquiry, .contact__grid > .card'));
     var i = items.indexOf(card);
     var withHeading = Date.now() - contactRevealedAt < 150;
+    // Cards on the same row still follow each other when they play without the heading.
     var sameRowBefore = items.filter(function (c, j) { return j < i && c.offsetTop === card.offsetTop; }).length;
     var delay = withHeading ? (introLines(card.closest('.container')).length + i) * TEXT_STEP : sameRowBefore * TEXT_STEP;
     card.classList.remove('slide-pre');
@@ -257,6 +264,7 @@
     col.classList.remove('slide-pre');
   }
 
+  // Called once for each element by revealObserver. Picks the sequence that suits it.
   function reveal(row) {
     if (row.classList.contains('hero')) { row.classList.remove('slide-pre'); return; }   // the hero's timing is all CSS
     if (isAbout(row)) { revealAbout(row); return; }
@@ -320,6 +328,7 @@
   var trust = document.querySelector('.trust');
   if (trust) {
     new IntersectionObserver(function (entries) {
+      // The last entry is the latest state.
       trust.classList.toggle('is-paused', !entries[entries.length - 1].isIntersecting);
     }).observe(trust);
   }
@@ -341,6 +350,7 @@
   var heroStage = document.getElementById('heroStage');
   var heroImage = document.getElementById('heroImage');
   if (heroStage && heroImage) {
+    // Gives the CSS the pointer position as --tx and --ty, from -0.5 to 0.5 across the stage.
     var aim = function (e) {
       var r = heroStage.getBoundingClientRect();
       heroStage.style.setProperty('--tx', ((e.clientX - r.left) / r.width - 0.5).toFixed(3));

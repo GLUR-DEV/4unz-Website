@@ -1,4 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!--
+    The pages listed for search engines. robots.txt points here.
+    Update lastmod when a page changes in a way that matters to search.
+-->
+
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://4unz.com/</loc>

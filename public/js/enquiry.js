@@ -30,6 +30,7 @@
   var widget = null;
   var requested = false;
 
+  // Adds the Turnstile script once and draws the check in #enquiryCheck.
   function loadCheck() {
     if (requested) return;
     requested = true;
@@ -48,6 +49,8 @@
     document.head.appendChild(script);
   }
 
+  // Resolves with the spam check token, polling until Turnstile has one.
+  // Rejects after CHECK_WAIT, including when the script has not loaded.
   function getToken() {
     loadCheck();
     var started = Date.now();
@@ -67,9 +70,11 @@
     }, { rootMargin: '400px 0px' });
     near.observe(form);
   }
+  // Also load it when the form gets focus, which covers browsers without IntersectionObserver.
   form.addEventListener('focusin', loadCheck);
 
   /* ---------- Mistakes ---------- */
+  // Shows a message under one field, or clears it when text is empty.
   function setError(name, text) {
     var field = form.elements[name];
     var note = document.getElementById('enquiry-' + name + '-error');
@@ -84,6 +89,7 @@
     }
   }
 
+  // Marks all the fields and focuses the first mistake. Returns true if there was one.
   function showErrors(errors) {
     NAMES.forEach(function (name) { setError(name, errors[name]); });
     var first = NAMES.filter(function (name) { return errors[name]; })[0];
@@ -91,6 +97,7 @@
     return !!first;
   }
 
+  // Quick checks in the browser. validate in src/worker.mjs checks every field again.
   function findErrors() {
     var errors = {};
     Object.keys(MISSING).forEach(function (name) {
@@ -114,6 +121,8 @@
     button.textContent = on ? 'Sending…' : buttonText;
   }
 
+  // Sends the fields, the token and the trap field (website) to the Worker.
+  // Resolves with its JSON reply, whatever the HTTP status.
   function post(token) {
     var body = { token: token, website: form.elements.website.value };
     NAMES.forEach(function (name) { body[name] = form.elements[name].value; });
@@ -135,6 +144,7 @@
     if (showErrors(findErrors())) return;
 
     setSending(true);
+    // A missing token, a timeout, a network error or a reply that is not JSON ends up in catch.
     getToken().then(post).then(function (result) {
       setSending(false);
       if (result.ok) {
@@ -145,6 +155,7 @@
         return;
       }
       if (widget !== null) window.turnstile.reset(widget);   // each check can only be used once
+      // Field mistakes from the Worker go under their fields. Anything else shows the general message.
       if (!(result.fields && showErrors(result.fields))) failed.hidden = false;
     }).catch(function () {
       setSending(false);

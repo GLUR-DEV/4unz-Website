@@ -1,21 +1,33 @@
+// Cloudflare Worker settings for 4unz.com: the static site, the enquiry form's server code and
+// the bindings that code uses. No secrets are kept here. TURNSTILE_SECRET_KEY is set with
+// `npx wrangler secret put TURNSTILE_SECRET_KEY`, or in .dev.vars when running locally.
+
 {
+  // Must match the Worker name in the Cloudflare dashboard.
   "name": "4unz-website",
   "main": "./src/worker.mjs",
+  // Pins the behaviour of the Workers runtime.
   "compatibility_date": "2026-11-22",
   "assets": {
+    // The website. public/_headers sets the headers for these files.
     "directory": "./public",
+    // src/worker.mjs uses env.ASSETS to hand other requests back to the static files.
     "binding": "ASSETS",
+    // Unknown addresses get public/404.html.
     "not_found_handling": "404-page",
     // Static files are served directly. The Worker only handles the enquiry form.
     "run_worker_first": ["/api/*"]
   },
   // Can only ever send to this one address, which must be verified in Cloudflare Email Service.
   "send_email": [
+    // handleEnquiry in src/worker.mjs sends with EMAIL. The address must match MAIL_TO there.
     { "name": "EMAIL", "destination_address": "just4unz@gmail.com" }
   ],
   // At most 5 enquiries a minute from one visitor. namespace_id must be unique in the Cloudflare account.
   "ratelimits": [
+    // handleEnquiry checks ENQUIRY_LIMIT for each visitor's IP address. The period is in seconds.
     { "name": "ENQUIRY_LIMIT", "namespace_id": "4110", "simple": { "limit": 5, "period": 60 } }
   ],
+  // Keeps the Worker's logs, including the warnings and errors from src/worker.mjs.
   "observability": { "enabled": true }
 }

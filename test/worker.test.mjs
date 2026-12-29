@@ -1,3 +1,6 @@
+// Tests for src/worker.mjs. Turnstile, email, the rate limit and the static assets are all faked,
+// so nothing is really sent.
+
 // Run with: node --test
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -5,6 +8,8 @@ import worker, { validate } from '../src/worker.mjs';
 
 const good = { name: 'Sam', email: 'sam@example.co.nz', phone: '', product: 'Torch', message: 'Hi\nthere', token: 't', website: '' };
 
+// Makes a fake env and collects emails in sent. Also replaces the global fetch, so Turnstile
+// answers with the value of human.
 function setup({ human = true, limit = true, sendError, secret = 's' } = {}) {
   const sent = [];
   globalThis.fetch = async () => Response.json({ success: human });
@@ -15,6 +20,7 @@ function setup({ human = true, limit = true, sendError, secret = 's' } = {}) {
     ASSETS: { fetch: async () => new Response('asset', { status: 404 }) }
   } };
 }
+// A request like the one enquiry.js sends. A string body goes as it is, to test bad input.
 const post = (body, headers = {}, method = 'POST') => new Request('https://4unz.com/api/enquiry', {
   method, headers: { Origin: 'https://4unz.com', 'Content-Type': 'application/json', ...headers },
   ...(method === 'POST' && { body: typeof body === 'string' ? body : JSON.stringify(body) })
@@ -54,6 +60,7 @@ test('reports missing, badly formed and over-long fields', () => {
   assert.deepEqual(validate(good).errors, {});
 });
 
+// Each row: what is wrong, the request, the setup options and the expected status.
 for (const [name, request, options, status] of [
   ['bad fields', post({ ...good, email: '' }), {}, 422],
   ['a failed spam check', post(good), { human: false }, 403],
