@@ -1,12 +1,11 @@
 /* ==========================================================
-   theme-final.css  ·  Stage 3 (v1.0.0)
-   The final look: navy hero and about bands, yellow trust
-   strip, Barlow type, icons and spec chips. Structure comes
-   from layout.css, so only look and feel is defined here.
-   Replaces theme-revised.css (Stage 2).
+   theme-final.css
+   The look: navy hero and about bands, yellow trust strip,
+   Barlow type, icons and spec chips. Structure comes from
+   layout.css, so only look and feel is defined here.
    ========================================================== */
 
-/* ---------- Fonts (self-hosted, see fonts/README.md) ---------- */
+/* ---------- Fonts (self-hosted, see README.md) ---------- */
 @font-face {
   font-family: "Barlow";
   src: url("../fonts/Barlow-Regular.woff2") format("woff2");
@@ -34,7 +33,7 @@
 }
 
 :root {
-  /* Palette (same as Stage 2) */
+  /* Palette */
   --color-topbar: #0A1A2F;
   --color-header: #10264A;
   --color-heading: #10264A;
@@ -47,6 +46,8 @@
   --color-on-accent: #10264A;
   --color-link: #1D4ED8;
   --color-footer: #0A1A2F;
+  --color-field: #6B7A94;      /* form field edges: 4.3:1 on white */
+  --color-error: #B42318;
 
   /* Tints measured from the Stage 3 design */
   --color-on-dark: #FFFFFF;
@@ -77,7 +78,7 @@ body {
   font-size: 1.125rem;
 }
 
-/* While the bar is fixed, its old space at the top of the page is body padding (layout.css).
+/* While the header is fixed, the bar's old space at the top of the page is body padding (layout.css).
    Paint that strip header navy, so nothing white shows through if the bar moves off it. */
 .bar-js.has-fixed-bar body {
   background: linear-gradient(var(--color-header), var(--color-header)) top / 100% var(--site-top-height, 0px) no-repeat var(--color-surface);
@@ -235,7 +236,7 @@ p strong, .feature-list strong { color: var(--color-text); font-weight: 600; }
 .hero .btn--outline { gap: 12px; }
 
 /* Entrance (class .slide-pre is added and removed by main.js, so no JS = the hero is always visible).
-   Every time the hero scrolls into view: the eyebrow, heading, intro and buttons rise one after another,
+   Once, when the page opens: the eyebrow, heading, intro and buttons rise one after another,
    the yellow bar under the heading draws in, the product slides in from the right, then its yellow glow ignites.
    The delays below are in step with each other (eyebrow 0, heading 100, product 250, intro 300, bar and buttons 450, glow 700ms). */
 .hero { overflow-x: hidden; overflow-x: clip; }   /* the product waits off to the right: that must not add a sideways scrollbar */
@@ -477,6 +478,7 @@ p strong, .feature-list strong { color: var(--color-text); font-weight: 600; }
 .more {
   position: relative;
   display: inline-block;
+  padding-top: 4px;     /* makes the link 44px tall to tap */
   padding-bottom: 9px;  /* 6px + the 3px underline, which used to be a border */
   font-family: var(--font-display);
   font-weight: 700;
@@ -572,13 +574,40 @@ p strong, .feature-list strong { color: var(--color-text); font-weight: 600; }
 .contact__lede { font-size: 1.125rem; }
 
 /* The heading block ("Get in touch", "Contact" and the line under it) fades up line by line, like the
-   "What we supply" intro. The cards below it are not part of this. Classes are added and removed by main.js. */
-.contact .container > :not(.contact__grid) {
+   "What we supply" intro. The form and cards below it are not part of this. Classes are added and removed by main.js. */
+.contact .container > :not(.contact__layout) {
   transition: transform 450ms cubic-bezier(0.2, 0.7, 0.2, 1) var(--sd, 0ms),
               opacity 450ms cubic-bezier(0.2, 0.7, 0.2, 1) var(--sd, 0ms);
 }
 .contact .container.slide-nt > * { transition: none !important; }
-.contact .container.slide-pre > :not(.contact__grid) { opacity: 0; transform: translateY(24px); }
+.contact .container.slide-pre > :not(.contact__layout) { opacity: 0; transform: translateY(24px); }
+/* Enquiry form */
+.enquiry {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+.contact__layout > .enquiry.slide-pre { opacity: 0; }
+.enquiry h3 { font-size: clamp(1.75rem, 3vw, 2.25rem); }
+.field label { font-weight: 600; font-size: 1.0625rem; color: var(--color-text); }
+.field__optional { font-weight: 400; color: var(--color-text-muted); }
+.field input,
+.field textarea {
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-field);
+  border-radius: 4px;
+}
+.field input:focus-visible,
+.field textarea:focus-visible { outline-offset: 0; border-color: var(--color-link); }
+.field [aria-invalid="true"] { border-color: var(--color-error); box-shadow: inset 0 0 0 1px var(--color-error); }
+.field__error { font-size: 1rem; font-weight: 500; color: var(--color-error); }
+.enquiry__failed { padding: 14px 16px; border: 1px solid var(--color-error); border-radius: 4px; color: var(--color-error); }
+.enquiry__failed a { color: inherit; font-weight: 600; }
+.enquiry .btn[aria-disabled="true"] { opacity: 0.7; cursor: progress; }
+.enquiry__privacy { font-size: 1rem; }
+.enquiry__done:focus { outline: none; }
+
 .card {
   position: relative;
   gap: 10px;
@@ -693,6 +722,7 @@ p strong, .feature-list strong { color: var(--color-text); font-weight: 600; }
   font-size: 1.1em;
   text-decoration: none;
 }
+.site-footer__legal .legal-link { color: inherit; }
 .badge {
   grid-column: 2; grid-row: 3;
   justify-self: end;
@@ -722,6 +752,12 @@ p strong, .feature-list strong { color: var(--color-text); font-weight: 600; }
 /* ==========================================================
    Responsive
    ========================================================== */
+/* ---------- Text page (privacy) ---------- */
+.prose h1 { font-size: clamp(2.5rem, 6vw, 4rem); line-height: 1; }
+.prose h2 { font-size: clamp(1.5rem, 3vw, 2rem); }
+.prose ul { color: var(--color-text-muted); }
+.prose li::before { background: var(--color-accent); }
+
 @media (max-width: 820px) {
   .logo__box { width: 71px; height: 36px; }     /* header logo, 15% smaller than before (84 x 42) */
   .site-footer .logo__box { width: 84px; height: 42px; }
@@ -791,4 +827,20 @@ p strong, .feature-list strong { color: var(--color-text); font-weight: 600; }
   .card { transform: none; }
   .card .icon-slot { transform: none; }
   .card::before { display: none; }
+}
+
+/* Printing: show everything, including sections not scrolled to yet, and save ink */
+@media print {
+  .slide-pre, .slide-pre *, .slide-pre *::before, .slide-pre *::after, .pre-reveal, .pre-reveal::after {
+    opacity: 1 !important; transform: none !important; transition: none !important;
+  }
+  .site-top, .bar-js .site-top.is-fixed { position: static; }
+  .bar-js .site-top.is-fixed .contact-bar { display: block !important; }
+  .bar-js.has-fixed-bar body { padding-top: 0; }
+  .site-nav, .btn-row, .skip-link, .enquiry, .site-footer nav, .more, .hero-stage::before { display: none !important; }
+  .site-top, .contact-bar, .site-header, .hero, .trust, .ranges, .range-band, .about, .contact, .site-footer { background: none !important; }
+  h1, h2, h3, p, li, a, address, .site-top *, .hero *, .trust *, .about *, .site-footer * { color: #000 !important; }
+  .hero__grid, .range-band, .about, .contact { padding-block: 16px; }
+  .range, .card, .about__grid > div { break-inside: avoid; }
+  .media--range { height: 220px; }
 }

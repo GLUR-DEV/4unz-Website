@@ -1,9 +1,9 @@
 // 1. Hero: swap the chainsaw sharpener image and the setup video with a fade, scale and slide.
-// 2. Header: slide the contact bar and header down (with a shadow) when they stick to the top.
-//    Hero entrance: the text rises line by line, the product slides in and its glow ignites, every time the hero scrolls into view.
-// 3. Ranges: slide each product row in (image, then text, then chips and Enquire link) every time it scrolls into view.
-//    About: the three columns drop their text down from the yellow bars every time they scroll into view.
-//    Contact: the heading block, then the four cards, fade up line by line every time they scroll into view.
+// 2. Header: slide the logo and menu row down (with a shadow) when it sticks to the top. The contact bar stays behind.
+//    Hero entrance: the text rises line by line, the product slides in and its glow ignites, once.
+// 3. Ranges: slide each product row in (image, then text, then chips and Enquire link) the first time it scrolls into view.
+//    About: the three columns drop their text down from the yellow bars the first time they scroll into view.
+//    Contact: the heading block, then the form and the four cards, fade up the first time they scroll into view.
 //    A tap on a contact card or a hero button plays its hover effect for a moment on touch screens.
 //    The hero product image tilts in 3D towards the mouse (or towards a tap on a touch screen).
 //    Trust strip: its CSS stripe animation is paused while the strip is off screen.
@@ -97,13 +97,14 @@
   });
 })();
 
-// Sticky bar. The contact bar and header scroll away with the page. Once the page has scrolled past
-// the bar's own height it is fixed to the top and slides down. It then stays fixed until the page is
-// back at the very top, where it rejoins the page flow (it is already in exactly that spot, so there
-// is no visible change). Works at every screen size, phones included.
+// Sticky bar. The contact bar and header scroll away with the page. Once the page has scrolled past their
+// full height, the logo and menu row is fixed to the top and slides down; the contact bar stays hidden to
+// save space. It stays fixed until the page is scrolled back to where that row naturally sits, just below
+// the contact bar, so rejoining the page flow is not visible. Works at every screen size, phones included.
 (function () {
   var bar = document.querySelector('.site-top');
-  if (!bar) return;
+  var header = bar && bar.querySelector('.site-header');
+  if (!header) return;
 
   var root = document.documentElement;
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -137,7 +138,7 @@
     bar.classList.toggle('is-stuck', next);  // fades the shadow in and out
 
     stopSlide();
-    if (!next) {                             // back at the very top: rejoin the flow
+    if (!next) {                             // back at the top: rejoin the flow
       unfix();
       return;
     }
@@ -149,11 +150,20 @@
     }
   }
 
+  var fullHeight = 0;                        // contact bar + header
+  var contactHeight = 0;                     // contact bar only
+  function measure() {
+    bar.classList.add('is-measuring');       // shows the contact bar for a moment, before anything is painted
+    fullHeight = bar.offsetHeight;
+    var headerHeight = header.offsetHeight;
+    bar.classList.remove('is-measuring');
+    contactHeight = fullHeight - headerHeight;
+    root.style.setProperty('--site-top-height', fullHeight + 'px');
+    root.style.setProperty('--header-height', headerHeight + 'px');
+  }
+
   function update(animate) {
-    var height = bar.offsetHeight;
-    root.style.setProperty('--site-top-height', height + 'px');
-    // Sticks once past the bar's own height, and stays stuck until the page is back at the very top.
-    setStuck(stuck ? window.scrollY > 0 : window.scrollY > height, animate);
+    setStuck(window.scrollY > (stuck ? contactHeight : fullHeight), animate);
   }
 
   var ticking = false;
@@ -162,20 +172,21 @@
     ticking = true;
     window.requestAnimationFrame(function () { ticking = false; update(true); });
   }, { passive: true });
-  window.addEventListener('resize', function () { update(false); });
+  window.addEventListener('resize', function () { measure(); update(false); });
 
   root.classList.add('bar-js');
+  measure();
   update(false);                             // page may load already scrolled (refresh, back button)
 })();
 
-// The intro above the first row fades up line by line every time it scrolls into view.
+// Everything below plays once, the first time it scrolls into view.
+// The intro above the first row fades up line by line.
 // Each About column draws its yellow bar in, then drops its heading and paragraph from it.
-// Each product row plays this sequence every time it scrolls into view, from either direction:
+// Each product row plays this sequence:
 //   1. the image slides in from the side it sits on (the sliding itself is CSS, see .slide-pre in theme-final.css),
 //   2. the heading, intro and bullet points fade up one after another,
 //   3. the spec chips pop,
 //   4. the Enquire link fades in and draws its underline.
-// A row is reset once completely off screen, so the sequence can play again on the next visit.
 (function () {
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   // Leave everything visible and static for reduced-motion visitors and older browsers.
@@ -209,7 +220,7 @@
   function isContact(el) { return el.parentNode && el.parentNode.id === 'contact'; }
 
   function introLines(intro) {
-    return toArray(intro.children).filter(function (el) { return !el.classList.contains('contact__grid'); });
+    return toArray(intro.children).filter(function (el) { return !el.classList.contains('contact__layout'); });
   }
 
   function revealIntro(intro) {
@@ -220,31 +231,19 @@
     intro.classList.remove('slide-pre');
   }
 
-  // Contact cards fade up one after another, continuing the heading's cascade. If a card scrolls into view
+  // The enquiry form and contact cards fade up one after another, continuing the heading's cascade. If a card scrolls into view
   // on its own (a phone, where the cards are stacked below the heading), it plays by itself instead.
   // The movement uses the Web Animations API, not a CSS transition, so it can't clash with the hover effect.
-  function isCard(el) { return el.parentNode && el.parentNode.classList.contains('contact__grid'); }
+  function isCard(el) { return el.classList.contains('card') || el.classList.contains('enquiry'); }
 
   function revealCard(card) {
-    var cards = toArray(card.parentNode.children);
-    var i = cards.indexOf(card);
+    var items = toArray(document.querySelectorAll('.contact__layout > .enquiry, .contact__grid > .card'));
+    var i = items.indexOf(card);
     var withHeading = Date.now() - contactRevealedAt < 150;
-    var sameRowBefore = cards.filter(function (c, j) { return j < i && c.offsetTop === card.offsetTop; }).length;
-    var delay = withHeading ? introLines(card.parentNode.parentNode).length * TEXT_STEP + i * TEXT_STEP
-                            : sameRowBefore * TEXT_STEP;
+    var sameRowBefore = items.filter(function (c, j) { return j < i && c.offsetTop === card.offsetTop; }).length;
+    var delay = withHeading ? (introLines(card.closest('.container')).length + i) * TEXT_STEP : sameRowBefore * TEXT_STEP;
     card.classList.remove('slide-pre');
     card.animate(FRAMES_CARD, { duration: 450, delay: delay, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)', fill: 'backwards' });
-  }
-
-  function hideCard(card) {
-    card.getAnimations().forEach(function (a) { a.cancel(); });
-    card.classList.add('slide-pre');
-  }
-
-  function hideIntro(intro) {
-    intro.classList.add('slide-nt', 'slide-pre');
-    void intro.offsetWidth;                  // let the browser apply the hidden state first
-    intro.classList.remove('slide-nt');
   }
 
   // About columns: the yellow bar draws in, then the heading and paragraph drop from it (the motion itself is CSS).
@@ -258,18 +257,12 @@
     col.classList.remove('slide-pre');
   }
 
-  function hideAbout(col) {
-    col.classList.add('slide-nt', 'slide-pre');
-    void col.offsetWidth;                    // let the browser apply the hidden state first
-    col.classList.remove('slide-nt');
-  }
-
   function reveal(row) {
     if (row.classList.contains('hero')) { row.classList.remove('slide-pre'); return; }   // the hero's timing is all CSS
     if (isAbout(row)) { revealAbout(row); return; }
     if (isCard(row)) { revealCard(row); return; }
     if (row.classList.contains('ranges__intro') || isContact(row)) { revealIntro(row); return; }
-    var lines =toArray(row.querySelectorAll(':scope > .range__text > h3, :scope > .range__text > p, :scope > .range__text > .feature-list > li'));
+    var lines = toArray(row.querySelectorAll(':scope > .range__text > h3, :scope > .range__text > p, :scope > .range__text > .feature-list > li'));
     var chips = toArray(row.querySelectorAll('.chips > li'));
     var link = row.querySelector('.more');
 
@@ -294,55 +287,33 @@
 
     // Link: waits, then fades up here and draws its underline in CSS.
     if (link) {
-      row.linkTimer = setTimeout(function () {
+      setTimeout(function () {
         link.classList.remove('pre-reveal');
         link.animate(FRAMES_LINK, { duration: LINK_DURATION, easing: EASING, fill: 'backwards' });
       }, linkStart);
     }
   }
 
+  // Hidden start state, set once when the page loads.
   function hide(row) {
-    if (row.classList.contains('hero')) { hideIntro(row); return; }   // same reset as the intro blocks
-    if (isAbout(row)) { hideAbout(row); return; }
-    if (isCard(row)) { hideCard(row); return; }
-    if (row.classList.contains('ranges__intro') || isContact(row)) { hideIntro(row); return; }
-    clearTimeout(row.linkTimer);
-    // .slide-nt switches transitions off for a moment so the reset doesn't animate backwards.
-    row.classList.add('slide-nt', 'slide-pre');
+    row.classList.add('slide-nt', 'slide-pre');   // .slide-nt: no transition while hiding
     void row.offsetWidth;                    // let the browser apply the hidden state first
     row.classList.remove('slide-nt');
-    toArray(row.querySelectorAll('.chips > li')).forEach(function (chip) {
-      chip.classList.remove('pop');
-      chip.classList.add('pre-reveal');
-    });
-    var link = row.querySelector('.more');
-    if (link) link.classList.add('pre-reveal');
+    toArray(row.querySelectorAll('.range .chips > li, .range .more')).forEach(function (el) { el.classList.add('pre-reveal'); });
   }
 
-  // Reveal a little before the row is fully on screen (10% up from the bottom edge) ...
+  // Reveal a little before the element is fully on screen (10% up from the bottom edge), then stop watching it.
   var revealObserver = new IntersectionObserver(function (entries) {
     entries.forEach(function (entry) {
-      if (entry.isIntersecting && !entry.target.dataset.shown) {
-        entry.target.dataset.shown = '1';
-        reveal(entry.target);
-      }
+      if (!entry.isIntersecting) return;
+      revealObserver.unobserve(entry.target);
+      reveal(entry.target);
     });
   }, { rootMargin: '0px 0px -10% 0px' });
 
-  // ... but only reset once not a single pixel of it is on screen.
-  var resetObserver = new IntersectionObserver(function (entries) {
-    entries.forEach(function (entry) {
-      if (!entry.isIntersecting && entry.target.dataset.shown) {
-        delete entry.target.dataset.shown;
-        hide(entry.target);
-      }
-    });
-  });
-
-  toArray(document.querySelectorAll('.hero, .ranges__intro, .range, .about__grid > div, #contact > .container, .contact__grid > .card')).forEach(function (row) {
+  toArray(document.querySelectorAll('.hero, .ranges__intro, .range, .about__grid > div, #contact > .container, .enquiry, .contact__grid > .card')).forEach(function (row) {
     hide(row);
     revealObserver.observe(row);
-    resetObserver.observe(row);
   });
 
   // The trust strip's stripes drift all the time (CSS), so pause them while the strip is off screen.

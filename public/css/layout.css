@@ -14,7 +14,10 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 
-html { scroll-behavior: smooth; scroll-padding-top: 140px; }
+/* The fixed header covers the top of the screen, so anchors must land below it. --header-height is measured
+   by main.js; without JS the whole bar stays sticky, so the fallback is its full height. */
+html { scroll-behavior: smooth; scroll-padding-top: calc(var(--header-height, 140px) + 8px); }
+#top { scroll-margin-top: 200px; }   /* the logo link goes to the very top, contact bar included */
 
 body {
   margin: 0;
@@ -71,10 +74,12 @@ address { font-style: normal; }
 
 /* With JS (all screen sizes): the bar scrolls away with the page, then is fixed to the top once the
    page has scrolled past its own height (main.js adds .is-fixed and slides it down). It stays fixed
-   until the page is back at the very top. The body padding takes over the bar's space so the page
+   until the page is back near the top. The body padding takes over the bar's space so the page
    does not jump. Without JS the bar simply stays sticky (above). */
 .bar-js .site-top { position: relative; }
 .bar-js .site-top.is-fixed { position: fixed; top: 0; left: 0; right: 0; }
+/* Only the logo and menu row stays on screen (.is-measuring is set for an instant by main.js) */
+.bar-js .site-top.is-fixed:not(.is-measuring) .contact-bar { display: none; }
 .bar-js.has-fixed-bar body { padding-top: var(--site-top-height, 0px); }
 
 .contact-bar__inner {
@@ -83,8 +88,13 @@ address { font-style: normal; }
   align-items: center;
   gap: 4px 24px;
   flex-wrap: wrap;
-  min-height: 40px;
+  min-height: 44px;
 }
+/* Links are at least 44px tall to tap, without changing how they look */
+.contact-bar a,
+.site-nav a,
+.footer-nav a,
+.site-footer__legal a { display: inline-flex; align-items: center; min-height: 44px; }
 
 .site-header__inner {
   display: flex;
@@ -95,7 +105,7 @@ address { font-style: normal; }
   min-height: 88px;
 }
 
-.logo { display: inline-flex; align-items: center; }
+.logo { display: inline-flex; align-items: center; min-height: 44px; }
 .logo__box { display: inline-flex; align-items: center; justify-content: center; width: 128px; height: 64px; }
 
 .site-nav ul {
@@ -147,6 +157,7 @@ address { font-style: normal; }
   padding-block: 72px;
 }
 .hero__text { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; }
+.hero__grid--single { grid-template-columns: minmax(0, 1fr); min-height: 60vh; }   /* 404 page */
 .lede { max-width: 34em; }
 
 /* ---------- Trust strip ---------- */
@@ -199,12 +210,46 @@ address { font-style: normal; }
 /* ---------- Contact ---------- */
 .contact { padding-block: var(--section-space); }
 .contact .container { display: flex; flex-direction: column; gap: 14px; }
-.contact__grid {
+/* Form on the left, detail cards stacked on the right */
+.contact__layout {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
   gap: 20px;
   margin-top: 18px;
 }
+.contact__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+
+.enquiry { padding: 32px; }
+.enquiry__form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+.enquiry__form > *:not(.field),
+.field--wide { grid-column: 1 / -1; }
+.enquiry__form > .btn { justify-self: start; }
+.enquiry__form[hidden] { display: none; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field input,
+.field textarea { width: 100%; min-height: 48px; padding: 10px 14px; font: inherit; }
+.field textarea { min-height: 140px; resize: vertical; }
+.field__error { display: flex; align-items: flex-start; gap: 6px; }
+.field__error[hidden] { display: none; }
+.field__error svg { flex: none; width: 20px; height: 20px; margin-top: 0.15em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.enquiry__trap { position: absolute; left: -9999px; }
+.enquiry__check:empty { display: none; }
+.enquiry__done { display: flex; flex-direction: column; gap: 14px; }
+.enquiry__done[hidden] { display: none; }
+.enquiry:has(.enquiry__done:not([hidden])) { align-self: start; }   /* the thank-you is much shorter than the form */
+
+/* ---------- Text page (privacy) ---------- */
+.prose { padding-block: var(--section-space); }
+.prose .container > * { max-width: 44em; }
+.prose h2 { margin-top: 36px; }
+.prose p, .prose ul { margin-top: 14px; }
+.prose li { margin-top: 8px; padding-left: 24px; position: relative; }
+.prose li::before { content: ""; position: absolute; left: 0; top: 0.6em; width: 10px; height: 10px; }
 .card { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 24px; min-width: 0; }
 .card a, .card address { overflow-wrap: anywhere; }
 .icon-slot + h3 { margin-top: 2px; }
@@ -231,17 +276,15 @@ address { font-style: normal; }
    ========================================================== */
 @media (max-width: 1024px) {
   :root { --gutter: 32px; --gap: 40px; }
-  .contact__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 820px) {
   :root { --gutter: 20px; --section-space: 56px; --gap: 28px; }
-  /* the fixed header covers the top of the screen, so anchors must land below it
-     (--site-top-height is measured and set by main.js; 150px is the fallback) */
-  html { scroll-padding-top: calc(var(--site-top-height, 150px) + 8px); }
   .hero__grid,
   .range,
-  .about__grid { grid-template-columns: minmax(0, 1fr); }
+  .about__grid,
+  .contact__layout { grid-template-columns: minmax(0, 1fr); }
+  .contact__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
   .hero__grid { padding-block: 48px; }
   .media--range { height: 240px; }
@@ -256,9 +299,9 @@ address { font-style: normal; }
   .site-header__inner {
     flex-direction: column;
     justify-content: center;
-    gap: 6px;
+    gap: 0;
     min-height: 0;
-    padding-block: 10px;
+    padding-block: 8px 0;
   }
   .logo__box { width: 96px; height: 48px; }
   .site-nav { max-width: 100%; }
@@ -269,9 +312,17 @@ address { font-style: normal; }
 }
 
 @media (max-width: 520px) {
-  .contact__grid { grid-template-columns: minmax(0, 1fr); }
-  .btn-row .btn { width: 100%; }
+  .contact__grid,
+  .enquiry__form { grid-template-columns: minmax(0, 1fr); }
+  .enquiry { padding: 24px 20px; }
+  .btn-row .btn,
+  .enquiry__form > .btn { width: 100%; }
   .contact-bar__inner { justify-content: center; font-size: 0.8125rem; }
+}
+
+/* Smallest phones: keep the email and phone number on one row */
+@media (max-width: 360px) {
+  .contact-bar__inner { column-gap: 8px; font-size: 0.75rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

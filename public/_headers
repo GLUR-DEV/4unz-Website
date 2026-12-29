@@ -1,5 +1,5 @@
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://glur4unzresources.blob.core.windows.net https://glurstudiosstorage.blob.core.windows.net; media-src 'self' https://glur4unzresources.blob.core.windows.net; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://challenges.cloudflare.com https://static.cloudflareinsights.com; frame-src https://challenges.cloudflare.com; style-src 'self'; img-src 'self' data: https://glur4unzresources.blob.core.windows.net https://glurstudiosstorage.blob.core.windows.net; media-src 'self' https://glur4unzresources.blob.core.windows.net; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
   Strict-Transport-Security: max-age=31536000
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
@@ -9,6 +9,9 @@
 
 /fonts/*
   Cache-Control: public, max-age=31536000, immutable
+
+/images/*
+  Cache-Control: public, max-age=604800
 
 /css/*
   Cache-Control: public, max-age=86400
