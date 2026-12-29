@@ -54,6 +54,7 @@ public/                      The website (the only public folder)
   js/
     main.js                  Hero swap, sticky bar, scroll-in animations, tilt, touch taps
     enquiry.js               Enquiry form: checks, spam check, sending, messages
+  captions/                  Setup video captions (WebVTT)
   images/                    Proudly NZ Owned badge
   fonts/                     Self-hosted Barlow and Barlow Condensed (WOFF2)
   _headers                   Security headers and cache rules for the Worker
@@ -246,7 +247,7 @@ After a deploy:
 - **Images and video.** Upload WebP files to the `glur4unzresources` container and point the `<img>` at the new address, keeping the `width`, `height` and `alt` attributes correct. If the hero image changes, update its preload and the video `poster` too.
 - **Email address.** The site shows `support@4unz.com`, which Cloudflare Email Routing forwards to `just4unz@gmail.com`. The form emails the Gmail inbox directly.
 - **Contact details.** Change them in the contact bar (all three pages), the Contact section, the form messages, the privacy page and the JSON-LD block together.
-- **Video captions.** Save them as `public/captions/setup-video.vtt` and add `<track kind="captions" src="captions/setup-video.vtt" srclang="en-NZ" label="English" default>` after the `<source>` in `index.html`.
+- **Video captions.** Edit the text in `public/captions/setup-video.vtt`. If the video is replaced, replace the captions too.
 - **Sitemap.** Update `<lastmod>` in `sitemap.xml` when the page changes in a way that matters to search.
 - **New outside host.** Add it to the Content Security Policy in `_headers` first.
 - **Colours and type.** Change the variables at the top of `theme-final.css`.
